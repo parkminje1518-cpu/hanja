@@ -1654,9 +1654,13 @@ function B11Make(A){
   const host=()=>NM!=="client";
   const boss=()=>g.en.find(e=>e.b11&&e.hp>0)||g.en.find(e=>e.b11);
   const tod=()=>S.ph===2?B11_TOD[S.tod]:null;
-  const TTC={}; function todTint(im){ const T=tod(); if(!im||!T||!T.dc||window.__fbOff) return im; const id=T.k; if(TTC[id]&&TTC[id].src===im) return TTC[id].cv;   /* 레이저 띠도 시간대 색으로 */
+  /* 렉 줄이기 (2026-11-11): 두 컴퓨터 렉 기록이 똑같이 「자정은 52fps, 여명·정오·황혼만 30fps · 자바스크립트는 2ms」
+     → 자정에는 원래 그림을, 다른 시간대에는 색을 입힌 '캔버스'를 매 장면 그려요. 작은 캔버스는 그래픽 장치에 올려 두지 않아서 매번 다시 올리느라 느려져요
+     → 색 입힌 그림을 한 번 만든 뒤 'ImageBitmap'(그래픽 장치에 올려 두는 그림)으로 바꿔서 써요 */
+  function gpuOf(cv){ if(!cv||typeof createImageBitmap!=="function"||window.__noBmp) return cv; if(cv._bmp) return cv._bmp; if(!cv._bmpP){ cv._bmpP=createImageBitmap(cv).then(b=>{ cv._bmp=b }).catch(()=>{ cv._bmpP=1 }) } return cv }
+  const TTC={}; function todTint(im){ const T=tod(); if(!im||!T||!T.dc||window.__fbOff) return im; const id=T.k; if(TTC[id]&&TTC[id].src===im) return gpuOf(TTC[id].cv);   /* 레이저 띠도 시간대 색으로 */
     const cv=document.createElement("canvas"); cv.width=im.width; cv.height=im.height; const x=cv.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="color"; x.fillStyle=T.dc; x.fillRect(0,0,cv.width,cv.height); x.globalCompositeOperation="destination-in"; x.drawImage(im,0,0); TTC[id]={src:im,cv}; return cv }
-  const FBC={}, FBCOL={dawn:"#ff7a2a",noon:"#ffcf5a",dusk:"#ff4fb4"}; function fbTint(key){ const im=IMG(key), T=tod(); if(!im||!T||!FBCOL[T.k]||window.__fbOff) return im; const id=key+T.k; if(FBC[id]) return FBC[id];   /* 발사된 빛줄기도 시간대 색으로 (자정은 원래 보라) */
+  const FBC={}, FBCOL={dawn:"#ff7a2a",noon:"#ffcf5a",dusk:"#ff4fb4"}; function fbTint(key){ const im=IMG(key), T=tod(); if(!im||!T||!FBCOL[T.k]||window.__fbOff) return im; const id=key+T.k; if(FBC[id]) return gpuOf(FBC[id]);   /* 발사된 빛줄기도 시간대 색으로 (자정은 원래 보라) */
     const cv=document.createElement("canvas"); cv.width=im.width; cv.height=im.height; const x=cv.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="color"; x.fillStyle=FBCOL[T.k]; x.fillRect(0,0,cv.width,cv.height); x.globalCompositeOperation="destination-in"; x.drawImage(im,0,0); return FBC[id]=cv }
   /* 억까 방지: 서로 다른 패턴이 같은 순간에 터지지 않게 0.55초 이상 간격을 둬요 (무빙으로 다 피할 수 있게) */
   const STG={line:1,circ:1,cone:1,rays:1,grid:1,crown:1,pounce:1,proj:1};
@@ -2021,13 +2025,13 @@ function B11Make(A){
     const q=ease(kt/.14), dx=(po.dx||0)+((o.dx||0)-(po.dx||0))*q, dy=(po.dy||0)+((o.dy||0)-(po.dy||0))*q;
     const nxt=seq[i+1], until=nxt?nxt[0]-t:9, gl=(o.gl?Math.min(1,kt/Math.max(.2,(nxt?nxt[0]-cur[0]:1)*.9)):0);
     return {k:cur[1],pk:prv?prv[1]:null,fade:prv?clamp(kt/.09,0,1):1,dx,dy,sh:o.sh||0,gl,sc:o.sc?Math.max(0,1-kt/.18)*o.sc:0,gh:o.gh&&kt<.35?1-kt/.35:0,cr:o.cr,kt,until} }
-  const DKC={}; function darkOf(k,im){ if(DKC[k]) return DKC[k]; const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-in"; x.fillStyle="#0a0212"; x.fillRect(0,0,c.width,c.height); return DKC[k]=c }
+  const DKC={}; function darkOf(k,im){ if(DKC[k]) return gpuOf(DKC[k]); const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-in"; x.fillStyle="#0a0212"; x.fillRect(0,0,c.width,c.height); return DKC[k]=c }
   /* 렉 줄이기 (2026-10-27): 보스 그림자 테두리 + 흰 빛 테두리를 자세마다 미리 한 장으로 합쳐 둬요 (보스를 3번 → 2번 그려요) */
   const OBC={}; function outlineOf(k,im,M,w,h,w3,h3,p2){ const key=k+(p2?"2":"1")+Math.round(w); if(OBC[key]) return OBC[key]; const sc=.5, W=Math.ceil(w3*sc)+4, H=Math.ceil(h3*sc*1.02)+4, cv=document.createElement("canvas"); cv.width=W; cv.height=H; const x=cv.getContext("2d");
     const ax=M[0]*w3, ay=M[1]*h3-h3*.02; x.scale(sc,sc); x.translate(ax+2,ay+2); x.globalAlpha=p2?.75:.55; x.drawImage(darkOf(k,im),-M[0]*w3,-M[1]*h3+h3*.02,w3,h3); x.globalAlpha=p2?.25:.21; x.drawImage(whiteOf(k,im),-M[0]*w,-M[1]*h+h*.012,w,h);
     return OBC[key]={cv,ax:ax+2,ay:ay+2,w:W/sc,h:H/sc} }
-  const WC={}; function whiteOf(k,im){ if(WC[k]) return WC[k]; const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-in"; x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); return WC[k]=c }
-  const TC={}; function tintOf(k,im,col){ const key=k+col; if(TC[key]) return TC[key]; const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-atop"; x.fillStyle=col; x.fillRect(0,0,c.width,c.height); return TC[key]=c }
+  const WC={}; function whiteOf(k,im){ if(WC[k]) return gpuOf(WC[k]); const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-in"; x.fillStyle="#fff"; x.fillRect(0,0,c.width,c.height); return WC[k]=c }
+  const TC={}; function tintOf(k,im,col){ const key=k+col; if(TC[key]) return gpuOf(TC[key]); const c=document.createElement("canvas"); c.width=im.width; c.height=im.height; const x=c.getContext("2d"); x.drawImage(im,0,0); x.globalCompositeOperation="source-atop"; x.fillStyle=col; x.fillRect(0,0,c.width,c.height); return TC[key]=c }
   /* 보스 크기: 치비는 키 약 200, 성인은 약 270 (세상 단위) */
   const scaleOf=k=>k[0]==="c"?.66:.47;   /* 2페이즈: 각성 치비 (1페이즈의 약 1.3배) */   /* 1페이즈도 조금 더 크게 (2026-10-25) */   /* 2페이즈는 각성해서 훨씬 커요 */
   /* 2페이즈 보스 색: 시간대마다 따로 칠해 둔 그림으로 바꿔요 (여명 붉은 불꽃 · 정오 금빛 · 황혼 노을 자줏빛 · 자정은 원래 그림) */
@@ -2057,7 +2061,7 @@ function B11Make(A){
     /* 이전 자세 → 지금 자세로 부드럽게 */
     const dfa=e.an==="death"?clamp(1-(g.t-(e.at||0)-5.6)/1.6,0,1):1; c.save(); c.globalAlpha*=dfa;   /* 처치: 대사가 끝나면 빛으로 흩어지며 사라져요 */
     { const im=IMG(Q.k), M=B11_META[Q.k]; if(im&&M&&e.an!=="death"&&teleA()>=.99){ const s2=scaleOf(Q.k)*1.06, w=M[2]*s2, h=M[3]*s2, ff=(e.f||1)*(B11_FLIP[Q.k]?-1:1), pu=.5+.5*Math.sin(t*3);   /* 테두리 빛: 어떤 바닥·이펙트 위에서도 보스 윤곽이 또렷하게 */
-        const s3=scaleOf(Q.k)*1.1, w3=M[2]*s3, h3=M[3]*s3; if(window.__fxLow<2){ const OB=outlineOf(Q.k,im,M,w,h,w3,h3,S.ph===2), al=window.__fxLow?.8:1; c.save(); c.globalAlpha*=al; c.translate(e.x+ox,e.y+e.r*.95+oy); c.scale(ff,1); c.drawImage(OB.cv,-OB.ax,-OB.ay,OB.w,OB.h); c.restore() } } }   /* 렉 줄이기 모드: 흰 테두리 빛은 생략 */
+        const s3=scaleOf(Q.k)*1.1, w3=M[2]*s3, h3=M[3]*s3; if(window.__fxLow<2){ const OB=outlineOf(Q.k,im,M,w,h,w3,h3,S.ph===2), al=window.__fxLow?.8:1; c.save(); c.globalAlpha*=al; c.translate(e.x+ox,e.y+e.r*.95+oy); c.scale(ff,1); c.drawImage(gpuOf(OB.cv),-OB.ax,-OB.ay,OB.w,OB.h); c.restore() } } }   /* 렉 줄이기 모드: 흰 테두리 빛은 생략 */
     drawPose(c,e,Q.k,1,ox,oy,aw*breath*(1+(sq-1)*.6),aw*breath/(1+(sq-1)*.4)*(1-(sq-1)*.2)) || drawFallback(c,e);
     if(Q.pk&&Q.fade<1) drawPose(c,e,Q.pk,1-Q.fade,ox,oy,1,1); c.restore();   /* 자세 바뀔 때도 보스가 반투명해지지 않게 (새 자세는 늘 진하게) */
     /* 정오가 아니면 성인 검귀 뒤 검은 달이 은은하게 맥박쳐요 */
@@ -2293,7 +2297,7 @@ function B11Make(A){
       else if(p.k==="rays"){ const q=k/.6; if(q>1) continue; c.save(); c.translate(p.x,p.y); c.globalCompositeOperation="lighter"; for(let i=0;i<p.n;i++){ c.save(); c.rotate(p.a0+i*TAU/p.n); const RLn=RL(p,p.a0+i*TAU/p.n), wd=p.wd*(1-q*.4), lg=c.createLinearGradient(0,-wd/2,0,wd/2); lg.addColorStop(0,"rgba(170,80,255,0)"); lg.addColorStop(.5,`rgba(220,160,255,${.9*(1-q)})`); lg.addColorStop(1,"rgba(170,80,255,0)"); c.fillStyle=lg; c.fillRect(0,-wd/2,RLn,wd); c.fillStyle=`rgba(255,255,255,${.85*(1-q)})`; c.fillRect(0,-3,RLn,6); c.restore() } c.restore() }
       else if(p.k==="proj"&&p.vis==="dark12"){ const d=k*p.sp; if(d>p.len) continue; const im=fbTint("e2"); if(!im) continue; const x=p.x+Math.cos(p.a)*d, y=p.y+Math.sin(p.a)*d, sc=.44, W2=im.width*sc, H2=im.height*sc;   /* 고침 (2026-10-27): 그림이 맞는 범위(지름 88)보다 훨씬 커서 안 맞을 곳도 맞을 것처럼 보였어요 → 맞는 크기에 맞춤 */   /* 검은 검기: 검은 몸 + 시간대 색 테두리 */
         const SP=d12Spr(im,W2,H2), T=c.getTransform(), sx=T.a*x+T.c*y+T.e, sy=T.b*x+T.d*y+T.f, mg=Math.max(SP.cv.width,SP.cv.height)*T.a; if(sx<-mg||sy<-mg||sx>c.canvas.width+mg||sy>c.canvas.height+mg) continue;   /* 렉 줄이기: 화면 밖 검기는 안 그려요 */
-        const sm=c.imageSmoothingQuality; c.imageSmoothingQuality="low"; c.save(); c.translate(x,y); c.rotate(p.a); c.drawImage(SP.cv,-SP.cx,-SP.cy); c.restore(); c.imageSmoothingQuality=sm }   /* 렉 줄이기 (2026-10-27): 꼬리 3개+몸통+빛 5장을 미리 한 장으로 합쳐 둔 그림 (예전엔 초승달마다 5번 · 12~24개라 한 장면 최대 23ms) */
+        const sm=c.imageSmoothingQuality; c.imageSmoothingQuality="low"; c.save(); c.translate(x,y); c.rotate(p.a); c.drawImage(gpuOf(SP.cv),-SP.cx,-SP.cy); c.restore(); c.imageSmoothingQuality=sm }   /* 렉 줄이기 (2026-10-27): 꼬리 3개+몸통+빛 5장을 미리 한 장으로 합쳐 둔 그림 (예전엔 초승달마다 5번 · 12~24개라 한 장면 최대 23ms) */
       else if(p.k==="proj"){ const d=k*p.sp; if(d>p.len) continue; const im=fbTint("e2"), x=p.x+Math.cos(p.a)*d, y=p.y+Math.sin(p.a)*d; c.save(); c.translate(x,y); c.rotate(p.a); c.globalCompositeOperation="lighter";
         for(let j=1;j<=5;j++){ c.globalAlpha=.16*(6-j)/5; if(im) c.drawImage(im,-im.width*.45-j*34,-im.height*.45,im.width*.9,im.height*.9) }
         c.globalAlpha=1; if(im) c.drawImage(im,-im.width*.45,-im.height*.45,im.width*.9,im.height*.9); else { c.strokeStyle="#d8a8ff"; c.lineWidth=10; c.beginPath(); c.arc(-30,0,60,-1,1); c.stroke() }
@@ -2373,7 +2377,7 @@ function B11Make(A){
   /* 십이방참 초승달 한 개 그림을 시간대마다 한 번만 합쳐 둬요 (모양 같음) */
   const D12C=new Map(); function d12Spr(im,W2,H2){ let S2=D12C.get(im); if(S2) return S2; const dk=darkOf("e2",im), w=Math.ceil(W2*1.12+86), h=Math.ceil(H2*1.12+8), cx=w-W2*.56-4, cy=h/2, cv=document.createElement("canvas"); cv.width=w; cv.height=h; const x=cv.getContext("2d"); x.translate(cx,cy);
     for(let j=1;j<=3;j++){ x.globalAlpha=.22*(4-j)/3; x.drawImage(dk,-W2/2-j*19,-H2/2,W2,H2) } x.globalAlpha=.95; x.drawImage(dk,-W2*.56,-H2*.56,W2*1.12,H2*1.12); x.globalCompositeOperation="lighter"; x.globalAlpha=.75; x.drawImage(im,-W2/2,-H2/2,W2,H2);
-    S2={cv,cx,cy}; D12C.set(im,S2); return S2 }
+    S2={cv,cx,cy}; D12C.set(im,S2); return S2 }   /* d12Spr 그림도 아래 그리는 곳에서 gpuOf로 */
   const AMBL={cv:null}; function ambience(c0,W,H,ox,oy){ if(S.ph!==2) return; const e=boss(); if(!e) return; if(ox==null){ ox=-1e6; oy=-1e6 }   /* 바닥 위에 깔 때는 보스 자리 비우기 없이 */   /* 하늘·안개는 따로 그린 뒤 보스 자리만 동그랗게 비워서 얹어요 → 시간대가 바뀌어도 보스가 또렷 */
     const cv0=c0.canvas, HS=1;   /* 멈춘 그림이라 원래 크기로 한 번만 그려 두고 그대로 붙여요 (키우지 않아서 더 가벼워요) */ let L=AMBL.cv; if(!L){ L=AMBL.cv=document.createElement("canvas") } const lw=Math.ceil(cv0.width*HS), lh=Math.ceil(cv0.height*HS); if(L.width!==lw||L.height!==lh){ L.width=lw; L.height=lh } const akey=S.tod+"|"+Math.round(todMix()*10)+"|"+lw+"x"+lh; if(AMBL.key!==akey){ AMBL.key=akey;   /* 2026-10-27 렉 줄이기: 2페이지 배경은 멈춘 그림 — 시간대가 바뀔 때만 다시 그려요 */   /* 렉 줄이기 (2026-10-27): 하늘·안개는 6장면마다 · 해상도 35% (천천히 바뀌는 배경이라 티가 거의 안 나요) */ AMBL.sz=lw+"x"+lh; const lc=L.getContext("2d"), M=c0.getTransform(); lc.setTransform(1,0,0,1,0,0); lc.clearRect(0,0,L.width,L.height); lc.setTransform(M.a*HS,M.b*HS,M.c*HS,M.d*HS,M.e*HS,M.f*HS);   /* 하늘·안개는 절반 크기로 · 3장면마다 한 번만 새로 그려요 (렉 줄이기) */
     ambience0(lc,W,H); const bx=e.x+ox, by=e.y-e.r*1.6+oy, R=S.ph===2?190:150; lc.save(); lc.globalCompositeOperation="destination-out"; const gr=lc.createRadialGradient(bx,by,R*.35,bx,by,R); gr.addColorStop(0,"rgba(0,0,0,.92)"); gr.addColorStop(1,"rgba(0,0,0,0)"); lc.fillStyle=gr; lc.beginPath(); lc.ellipse(bx,by,R,R*1.15,0,0,TAU); lc.fill(); lc.restore() }

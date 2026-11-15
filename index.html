@@ -1275,19 +1275,19 @@ select,input[type=text],input[type=password]{background:var(--bg2);border:2px so
 
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
 <script src="strokes.js"></script>
-<script src="sprites.js?v=11110959"></script>
-<script src="jobs.js?v=11110959"></script>
-<script src="maps.js?v=11110959"></script>
-<script src="art.js?v=11110959"></script>
-<script src="art2.js?v=11110959"></script>
-<script src="monsters.js?v=11110959"></script>
-<script src="jobfx.js?v=11110959"></script>
-<script src="words.js?v=11110959"></script>
-<script src="sayings.js?v=11110959"></script>
-<script src="shop.js?v=11110959"></script>
-<script src="sfx.js?v=11110959"></script>
+<script src="sprites.js?v=11111057"></script>
+<script src="jobs.js?v=11111057"></script>
+<script src="maps.js?v=11111057"></script>
+<script src="art.js?v=11111057"></script>
+<script src="art2.js?v=11111057"></script>
+<script src="monsters.js?v=11111057"></script>
+<script src="jobfx.js?v=11111057"></script>
+<script src="words.js?v=11111057"></script>
+<script src="sayings.js?v=11111057"></script>
+<script src="shop.js?v=11111057"></script>
+<script src="sfx.js?v=11111057"></script>
 <script src="peerjs.min.js"></script>
-<script src="mp.js?v=11110959"></script>
+<script src="mp.js?v=11111057"></script>
 <script>
 /* ===== 자료 ===== */
 const RAW = [
@@ -1699,7 +1699,7 @@ function unpackData(code){ code=String(code||"").trim().replace(/^.*#import=/,""
   return JSON.parse(decodeURIComponent(escape(atob(b+"===".slice((b.length+3)%4))))) }
 /* 🆕 자동 업데이트 (2026-11-11): 새 파일을 올리면 아이들 화면이 옛 버전에 머물지 않게 — 2분마다 version.txt 확인
    · 첫 화면/메인에서 아무 창도 안 열려 있으면 바로 새로고침 (기록은 기기에 그대로) · 게임·퀴즈 중이면 위에 「지금 업데이트」 띠만 띄워요 */
-const APP_VER="11110959";
+const APP_VER="11111057";
 function updCheck(){ if(APP_VER==="dev"||!/^https?:/.test(location.protocol)) return;
   fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{ v=(v||"").trim(); if(!v||v===APP_VER) return;
     const busy=!!document.querySelector(".game")||(typeof modal!=="undefined"&&!modal.hidden)||!!document.querySelector(".qwrap,.qcard");
@@ -2262,7 +2262,7 @@ function addExp(n){
 function heroBadge(id){ const s=HS(id); return `<span class="tierb" style="--tc:${TIER_COLOR[s.tier]}">Lv ${s.lv} · ${jobTitle(id)}</span>` }
 /* 스킬 미리보기 영상은 용사 성장 화면을 처음 열 때만 불러와요 (첫 화면을 빠르게) */
 let clipLoading=false;
-function loadClips(done){ if(typeof SKILL_CLIPS!=="undefined"||clipLoading) return; clipLoading=true; const sc=document.createElement("script"); sc.src="skillclips.js?v=11110959"; sc.onload=done; sc.onerror=()=>{ clipLoading=false }; document.head.appendChild(sc) }
+function loadClips(done){ if(typeof SKILL_CLIPS!=="undefined"||clipLoading) return; clipLoading=true; const sc=document.createElement("script"); sc.src="skillclips.js?v=11111057"; sc.onload=done; sc.onerror=()=>{ clipLoading=false }; document.head.appendChild(sc) }
 /* 용사 그림 가운데 맞추기: 그림마다 캐릭터가 한쪽으로 치우쳐 있어서, 보이는 부분의 가운데로 옮겨요 */
 const ART_CX={};
 function centerArt(img){ const go=()=>{ const k=img.src; let dx=ART_CX[k]; if(dx===undefined){ try{ const N=64, c=document.createElement("canvas"); c.width=N; c.height=N; const x=c.getContext("2d"); x.drawImage(img,0,0,N,N); const d=x.getImageData(0,0,N,N).data; let l=N, r=-1;
@@ -2397,7 +2397,7 @@ function learn(){
   const p=pool(), d=day(), full=d.sets>=DAILY_SETS;
   $app.innerHTML = topbar("학습하기") + (typeof learnTabs==="function"?learnTabs("H"):"") + `
   <section class="panel">
-    <div class="row"><h2>몇 주차를 공부할까요?</h2><div class="row" style="gap:8px"><button class="chip" id="selNone">모두 해제</button><button class="chip" id="selAll">전체 선택</button></div></div>
+    <div class="row"><h2>몇 주차를 공부할까요? <small style="font-size:15px;opacity:.7;font-weight:400">· 쭉 끌면 여러 주차를 한 번에!</small></h2><div class="row" style="gap:8px"><button class="chip" id="selNone">모두 해제</button><button class="chip" id="selAll">전체 선택</button></div></div>
     ${[[1,S1_N,"시즌 1","마법 천자문 시즌 1"],[S1_N+1,WEEKS.length,"시즌 2","마법 천자문 시즌 2 · 게임에서 보스에게 강해져요"]].map(([a,b,t,sub])=>`<div class="seasonH"><b>${t}</b><small>${sub}</small><button class="chip" data-ss="${a}-${b}">${t} 모두</button></div><div class="weeks">${WEEKS.slice(a-1,b).map((w,j)=>{ const i=a-1+j; return `<button class="wk ${i>=S1_N?"s2":""}" data-w="${i+1}" aria-pressed="${P.set.sel.includes(i+1)}"><span>${i>=S1_N?i+1-S1_N:i+1}</span><small>주차</small>${P.done.includes(i+1)?'<span class="done" title="퀴즈 만점">★</span>':''}</button>` }).join("")}</div>`).join("")}
     <div class="row"><span class="meta">${P.set.sel.length?`${P.set.sel.length}개 주차 · 한자 ${p.length}자 · <b style="color:var(--gold);font-weight:400">코인 ×${weekMul()}</b>`:"주차를 하나 이상 눌러 주세요"}</span><span class="meta">많은 주차를 함께, 높은 주차까지 고를수록 코인 UP! (최대 ×3.5)</span><span class="meta">★ 표시는 퀴즈 만점을 받은 주차예요</span></div>
   </section>
@@ -2410,7 +2410,7 @@ function learn(){
     <button class="act" data-a="strokes" ${p.length?"":"disabled"}><span class="ai b">${ico("brush")}</span><span><strong>획순 쓰기</strong><small>획순을 보고 손가락으로 따라 쓰기</small><span class="rw">${ico("coin","ci")}한 글자 +${TRACE_COIN} (같은 글자는 하루 ${TRACE_PER_HZ}번 · 하루 ${TRACE_DAILY_MAX}까지)</span></span></button>
   </div>`;
   bindBack(); if(typeof bindTabs==="function") bindTabs();
-  $app.querySelectorAll(".wk").forEach(b=>b.onclick=()=>{const w=+b.dataset.w;P.set.sel=P.set.sel.includes(w)?P.set.sel.filter(x=>x!==w):[...P.set.sel,w];saveP();sfx("tap");learn()});
+  wkDrag($app,()=>P.set.sel,v=>{P.set.sel=v},learn);
   document.getElementById("selAll").onclick=()=>{P.set.sel=WEEKS.map((_,i)=>i+1);saveP();learn()};
   document.getElementById("selNone").onclick=()=>{P.set.sel=[];saveP();learn()};
   $app.querySelectorAll("[data-ss]").forEach(b=>b.onclick=()=>{ const [a,z]=b.dataset.ss.split("-").map(Number); const R=Array.from({length:z-a+1},(_,k)=>a+k); P.set.sel=R.every(w=>P.set.sel.includes(w))?P.set.sel.filter(w=>w<a||w>z):[...new Set([...P.set.sel,...R])]; saveP(); sfx("tap"); learn() });
@@ -2421,6 +2421,17 @@ const quizMax = n=>{let s=0;for(let k=1;k<=n;k++)s+=comboGain(k);return s+10};
 /* 지금 받을 수 있는 코인 (주차 배율 × 공부 계단) */
 const nowCoin = a=>{ const d=day(); return Math.max(1,Math.round(a*weekMul()*(d.sets>=DAILY_SETS?STAIR[STAIR.length-1]:stairMul(d.sets)))) };
 
+/* ===== 주차 고르기: 누르면 하나, 손가락(마우스)으로 쭉 끌면 여러 주차를 한 번에 (2026-11-11) =====
+   처음 누른 칸이 꺼져 있었으면 지나가는 칸을 모두 켜고, 켜져 있었으면 모두 꺼요 */
+function wkDrag(root,getSel,setSel,redraw){ const B=[...root.querySelectorAll(".wk")]; if(!B.length) return; let on=null, base=null, set=null, id=null, w0=0;
+  /* 처음 누른 주차부터 지금 손가락이 있는 주차까지 '사이 전부'를 켜거나 꺼요 (줄이 바뀌어도 빠짐없이) */
+  const paint=w1=>{ const lo=Math.min(w0,w1), hi=Math.max(w0,w1); set=new Set(base); for(let w=lo;w<=hi;w++){ if(!B.some(b=>+b.dataset.w===w)) continue; if(on) set.add(w); else set.delete(w) }
+    B.forEach(b=>{ const s=set.has(+b.dataset.w); b.setAttribute("aria-pressed",s?"true":"false") }) };
+  B.forEach(b=>{ b.style.touchAction="none"; b.onclick=e=>e.preventDefault();
+    b.addEventListener("pointerdown",e=>{ if(e.button>0) return; e.preventDefault(); id=e.pointerId; base=new Set(getSel()); w0=+b.dataset.w; on=!base.has(w0); paint(w0); sfx("tap"); window.addEventListener("pointermove",move); window.addEventListener("pointerup",up); window.addEventListener("pointercancel",up); try{ b.releasePointerCapture(e.pointerId) }catch(_){} }) });
+  let last=0; const move=e=>{ if(on===null||e.pointerId!==id) return; const el=document.elementFromPoint(e.clientX,e.clientY), b=el&&el.closest&&el.closest(".wk"); if(b&&B.includes(b)&&+b.dataset.w!==last){ last=+b.dataset.w; paint(last) } };
+  const up=e=>{ if(on===null||(e&&e.pointerId!==id)) return; on=null; last=0; setSel([...set].sort((a,b)=>a-b)); saveP(); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); redraw() };
+}
 /* ===== 퀴즈 ===== */
 function makeQ(c,opt){ opt=opt||{}; if(c&&c.cat&&typeof makeSayQ==="function") return makeSayQ(c,opt);
   const DP=opt.pool||window.__distPool, inP=DP?shuffle(DP.filter(x=>x&&!x.cat&&x.h!==c.h)):[], pH=new Set(inP.map(x=>x.h));
@@ -3019,4 +3030,4 @@ document.body.style.overflow="";
 picker(); moveBar();
 if(/#import=/.test(location.hash)){ try{ askImport(unpackData(location.hash)) }catch(e){ toast("기록을 읽지 못했어요. 코드로 다시 해 주세요") } }
 </script>
-<script src="game.js?v=11110959"></script>
+<script src="game.js?v=11111057"></script>

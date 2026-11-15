@@ -865,7 +865,7 @@ function sayLearn(cat){ const sel=saySel(cat), L=sayItems(cat,sel), d=day(), ful
   const wrong=(P.swrong||[]).map(sayFind).filter(x=>x&&x.cat===cat);
   $app.innerHTML = topbar("학습하기") + learnTabs(cat) + `
   <section class="panel">
-    <div class="row"><h2>${nm} 몇 주차를 공부할까요?</h2><div class="row" style="gap:8px"><button class="chip" id="selNone">모두 해제</button><button class="chip" id="selAll">전체 선택</button></div></div>
+    <div class="row"><h2>${nm} 몇 주차를 공부할까요? <small style="font-size:15px;opacity:.7;font-weight:400">· 쭉 끌면 여러 주차를 한 번에!</small></h2><div class="row" style="gap:8px"><button class="chip" id="selNone">모두 해제</button><button class="chip" id="selAll">전체 선택</button></div></div>
     <div class="weeks">${Array.from({length:SAY_WEEKS[cat]},(_,i)=>i+1).map(w=>{ const ok=sayWeekDone(cat,w), rv=sayRevDue(cat,w), its=SAY_ALL[cat].filter(x=>x.w===w), m=its.filter(sayMastered).length;
       return `<button class="wk ${ok?"sayok":""}" data-w="${w}" aria-pressed="${sel.includes(w)}"><span>${w}</span><small>주차</small>${ok?`<span class="done" title="외운 주차">★</span>`:`<span class="sayp">${m}/${its.length}</span>`}${rv?`<span class="sayrv">복습</span>`:""}</button>` }).join("")}</div>
     <div class="row"><span class="meta">${sel.length?`${sel.length}개 주차 · ${nm} ${L.length}개 · <b style="color:var(--gold);font-weight:400">코인 ×${sayMul()}</b>`:"주차를 하나 이상 눌러 주세요"}</span>
@@ -883,7 +883,7 @@ function sayLearn(cat){ const sel=saySel(cat), L=sayItems(cat,sel), d=day(), ful
   </div>`;
   bindBack(); bindTabs();
   const k=cat==="S"?"selS":"selP";
-  $app.querySelectorAll(".wk").forEach(b=>b.onclick=()=>{ const w=+b.dataset.w; P.set[k]=sel.includes(w)?sel.filter(x=>x!==w):[...sel,w]; saveP(); sfx("tap"); learn() });
+  wkDrag($app,()=>P.set[k]||[],v=>{ P.set[k]=v },learn);   /* 끌어서 여러 주차 (2026-11-11) */
   document.getElementById("selAll").onclick=()=>{ P.set[k]=Array.from({length:SAY_WEEKS[cat]},(_,i)=>i+1); saveP(); learn() };
   document.getElementById("selNone").onclick=()=>{ P.set[k]=[]; saveP(); learn() };
   const T={mean:cat==="P"?["mean","mean","cut","m2"]:["mean","mean","m2"], life:["sit","sit","blank","ox"], mix:null};
