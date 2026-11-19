@@ -990,6 +990,8 @@ select,input[type=text],input[type=password]{background:var(--bg2);border:2px so
 .lvqt{font-family:var(--f-ui);font-size:13px;color:#8a5a10;align-self:flex-start}
 .lvhz{font-family:var(--f-hz);font-weight:900;font-size:46px;line-height:1}
 .lvqq{font-family:var(--f-ui);font-size:16px;line-height:1.25}
+.lvdesc{display:block;font-family:var(--f-ui);font-size:15px;line-height:1.45;text-align:left;word-break:keep-all;background:rgba(0,0,0,.06);border-left:4px solid #b07a2a;border-radius:6px;padding:6px 8px;margin:2px 0 6px;color:#3a2a14}
+@media (max-width:640px){.lvdesc{font-size:16px}}
 .lvopts{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
 .lvo{background:#5a3a1e;color:#fff4d0;border:2px solid #3a2410;font-family:var(--f-ui);font-size:15px;padding:6px 4px;min-height:40px;border-radius:3px}
 .lvo.hz{font-family:var(--f-hz);font-weight:900;font-size:24px}
@@ -1275,19 +1277,19 @@ select,input[type=text],input[type=password]{background:var(--bg2);border:2px so
 
 <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.2/dist/hanzi-writer.min.js"></script>
 <script src="strokes.js"></script>
-<script src="sprites.js?v=11111057"></script>
-<script src="jobs.js?v=11111057"></script>
-<script src="maps.js?v=11111057"></script>
-<script src="art.js?v=11111057"></script>
-<script src="art2.js?v=11111057"></script>
-<script src="monsters.js?v=11111057"></script>
-<script src="jobfx.js?v=11111057"></script>
-<script src="words.js?v=11111057"></script>
-<script src="sayings.js?v=11111057"></script>
-<script src="shop.js?v=11111057"></script>
-<script src="sfx.js?v=11111057"></script>
+<script src="sprites.js?v=11191250"></script>
+<script src="jobs.js?v=11191250"></script>
+<script src="maps.js?v=11191250"></script>
+<script src="art.js?v=11191250"></script>
+<script src="art2.js?v=11191250"></script>
+<script src="monsters.js?v=11191250"></script>
+<script src="jobfx.js?v=11191250"></script>
+<script src="words.js?v=11191250"></script>
+<script src="sayings.js?v=11191250"></script>
+<script src="shop.js?v=11191250"></script>
+<script src="sfx.js?v=11191250"></script>
 <script src="peerjs.min.js"></script>
-<script src="mp.js?v=11111057"></script>
+<script src="mp.js?v=11191250"></script>
 <script>
 /* ===== 자료 ===== */
 const RAW = [
@@ -1699,7 +1701,7 @@ function unpackData(code){ code=String(code||"").trim().replace(/^.*#import=/,""
   return JSON.parse(decodeURIComponent(escape(atob(b+"===".slice((b.length+3)%4))))) }
 /* 🆕 자동 업데이트 (2026-11-11): 새 파일을 올리면 아이들 화면이 옛 버전에 머물지 않게 — 2분마다 version.txt 확인
    · 첫 화면/메인에서 아무 창도 안 열려 있으면 바로 새로고침 (기록은 기기에 그대로) · 게임·퀴즈 중이면 위에 「지금 업데이트」 띠만 띄워요 */
-const APP_VER="11111057";
+const APP_VER="11191250";
 function updCheck(){ if(APP_VER==="dev"||!/^https?:/.test(location.protocol)) return;
   fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{ v=(v||"").trim(); if(!v||v===APP_VER) return;
     const busy=!!document.querySelector(".game")||(typeof modal!=="undefined"&&!modal.hidden)||!!document.querySelector(".qwrap,.qcard");
@@ -2262,7 +2264,7 @@ function addExp(n){
 function heroBadge(id){ const s=HS(id); return `<span class="tierb" style="--tc:${TIER_COLOR[s.tier]}">Lv ${s.lv} · ${jobTitle(id)}</span>` }
 /* 스킬 미리보기 영상은 용사 성장 화면을 처음 열 때만 불러와요 (첫 화면을 빠르게) */
 let clipLoading=false;
-function loadClips(done){ if(typeof SKILL_CLIPS!=="undefined"||clipLoading) return; clipLoading=true; const sc=document.createElement("script"); sc.src="skillclips.js?v=11111057"; sc.onload=done; sc.onerror=()=>{ clipLoading=false }; document.head.appendChild(sc) }
+function loadClips(done){ if(typeof SKILL_CLIPS!=="undefined"||clipLoading) return; clipLoading=true; const sc=document.createElement("script"); sc.src="skillclips.js?v=11191250"; sc.onload=done; sc.onerror=()=>{ clipLoading=false }; document.head.appendChild(sc) }
 /* 용사 그림 가운데 맞추기: 그림마다 캐릭터가 한쪽으로 치우쳐 있어서, 보이는 부분의 가운데로 옮겨요 */
 const ART_CX={};
 function centerArt(img){ const go=()=>{ const k=img.src; let dx=ART_CX[k]; if(dx===undefined){ try{ const N=64, c=document.createElement("canvas"); c.width=N; c.height=N; const x=c.getContext("2d"); x.drawImage(img,0,0,N,N); const d=x.getImageData(0,0,N,N).data; let l=N, r=-1;
@@ -2364,7 +2366,7 @@ function jobExam(id,back){
     const q=qs[i];
     openModal(`<div class="eyebrow">${TIER_NAME[next]} 시험</div><h3 style="font-size:26px">${J.titles[next]}이(가) 되려면?</h3>
       <div class="row" style="justify-content:center;gap:16px"><span class="meta">${i+1} / ${NQ}번</span><span class="meta">맞힌 개수 ${right} (${NEED}개면 통과)</span></div>
-      <div class="exq"><span class="qtag"># ${q.tag}</span>${q.big?`<div class="qbig" style="font-size:90px">${esc(q.big)}</div>`:""}<div class="qq" style="font-size:26px">${esc(q.q)}</div></div>
+      <div class="exq"><span class="qtag"># ${q.tag}</span>${q.big?`<div class="qbig" style="font-size:90px">${esc(q.big)}</div>`:""}${q.desc?`<p style="font-family:var(--f-ui);font-size:18px;line-height:1.5;background:rgba(0,0,0,.05);border-radius:10px;padding:8px 10px;margin:4px 0;text-align:left">${esc(q.desc)}</p>`:""}<div class="qq" style="font-size:26px">${esc(q.q)}</div></div>
       <div class="exopts">${q.opts.map((o,k)=>`<button class="qo ${o.hz?"hz":""}" data-k="${k}"><span class="L">${"ABCD"[k]}</span><span class="T">${esc(o.text)}</span></button>`).join("")}</div>`,true);
     const btns=[...mcard.querySelectorAll(".qo")];
     btns.forEach(b=>b.onclick=()=>{
@@ -2432,6 +2434,8 @@ function wkDrag(root,getSel,setSel,redraw){ const B=[...root.querySelectorAll(".
   let last=0; const move=e=>{ if(on===null||e.pointerId!==id) return; const el=document.elementFromPoint(e.clientX,e.clientY), b=el&&el.closest&&el.closest(".wk"); if(b&&B.includes(b)&&+b.dataset.w!==last){ last=+b.dataset.w; paint(last) } };
   const up=e=>{ if(on===null||(e&&e.pointerId!==id)) return; on=null; last=0; setSel([...set].sort((a,b)=>a-b)); saveP(); window.removeEventListener("pointermove",move); window.removeEventListener("pointerup",up); window.removeEventListener("pointercancel",up); redraw() };
 }
+/* 받침 따라 '이/가' 고르기 (2026-11-19: '조개 패이 들어간' → '조개 패가 들어간') */
+function josa(s,a,b){ const ch=String(s||"").trim().slice(-1).charCodeAt(0); if(ch>=0xAC00&&ch<=0xD7A3) return (ch-0xAC00)%28?a:b; return a }
 /* ===== 퀴즈 ===== */
 function makeQ(c,opt){ opt=opt||{}; if(c&&c.cat&&typeof makeSayQ==="function") return makeSayQ(c,opt);
   const DP=opt.pool||window.__distPool, inP=DP?shuffle(DP.filter(x=>x&&!x.cat&&x.h!==c.h)):[], pH=new Set(inP.map(x=>x.h));
@@ -2451,7 +2455,7 @@ function makeQ(c,opt){ opt=opt||{}; if(c&&c.cat&&typeof makeSayQ==="function") r
     wr=[...wr.filter(x=>x[1].length===w[1].length),...wr.filter(x=>x[1].length!==w[1].length)]; const seen=new Set([w[1]]), wrong=[]; for(const x of wr){ if(!seen.has(x[1])){ seen.add(x[1]); wrong.push(x) } if(wrong.length===3) break }
     const Q={c,tag:"📰 기사 읽기",big:null,desc:blank,q:`빈칸에 알맞은 낱말은? ('${label(c)}' 한자가 들어가요)`,opts:shuffle([w,...wrong]).map(x=>({text:x[1],rd:x[0],ok:x===w})),word:w,why:`<b>${esc(w[1])}(${esc(w[0])})</b> — ${esc(w[2])}`}; if(opt.short){ Q.q=`${blank}  ▶ 빈칸 낱말은?`; Q.desc=null; Q.long=1 } return Q }
   if(t==="inword"){ const w=W[Math.random()*W.length|0], wrong=shuffle(others.flatMap(wPool).filter(x=>!x[0].includes(c.h))).slice(0,3);
-    return {c,tag:"낱말 찾기",big:null,q:`'${label(c)}'이 들어간 낱말은?`,opts:shuffle([w,...wrong]).map(x=>({text:x[0],hz:true,rd:x[1],ok:x===w})),word:w} }
+    return {c,tag:"낱말 찾기",big:null,q:`'${label(c)}'${josa(label(c),"이","가")} 들어간 낱말은?`,opts:shuffle([w,...wrong]).map(x=>({text:x[0],hz:true,rd:x[1],ok:x===w})),word:w} }
   if(t==="word"){ const w=W[Math.random()*W.length|0], wrong=shuffle(others.flatMap(wPool).filter(x=>x[2]!==w[2])).slice(0,3);
     return {c,tag:isA?"📰 심화 낱말 뜻":"낱말 뜻",big:w[0],q:`'${w[1]}'(${w[0]})의 뜻은?`,opts:shuffle([w,...wrong]).map(x=>({text:x[2].replace(/ \(.+\)$/,""),ok:x===w})),word:w,why:isA&&w[3]?`📰 ${esc(w[3])}`:""} }
   if(t==="he")  return {c,tag:"뜻과 소리",big:c.h,q:"이 한자의 뜻과 소리는?",opts:pick(label).map(o=>({text:label(o),ok:o.h===c.h}))};
@@ -2625,7 +2629,7 @@ function buildWords(list){
     $app.innerHTML = topbar("학습 · 낱말 만들기") + `
     <div class="prog"><div class="pt"><span>완성한 낱말 ${i} / ${tasks.length}</span><b>${i+1} / ${tasks.length}</b></div><div class="bar"><i style="width:${i/tasks.length*100}%"></i></div></div>
     <div class="bwCard">
-      <div class="bwTag">${c.w}주차 · '${esc(label(c))}'이 들어간 낱말</div>
+      <div class="bwTag">${c.w}주차 · '${esc(label(c))}'${josa(label(c),"이","가")} 들어간 낱말</div>
       <div class="bwMean">“${esc(w[2])}”</div>
       <div class="bwRead">읽기: <b>${esc(w[1])}</b></div>
       <div class="bwSlots">${chars.map((h,k)=>`<span class="bwSlot${given[k]?" on given":""}" data-s="${k}">${given[k]?`<b>${esc(h)}</b>`:""}${same?`<small>${esc(rd[k])}</small>`:""}</span>`).join("")}</div>
@@ -2782,7 +2786,7 @@ function strokePanel(host,c,{trace=false,memo=false,today=false}={}){
   async function oneStep(){ const id=++run; w.cancelQuiz(); if(doTrace.stopT){ doTrace.stopT(); doTrace.stopT=null } if(step===0||step>=n){await w.hideCharacter({duration:0});setStep(0)}
     if(id!==run) return; msg.textContent=`${step+1}획째`; const k=step; setStep(k+1); await w.animateStroke(k); if(id===run&&k+1>=n) msg.textContent=`${n}획으로 완성!` }
   function doTrace(isMemo){ ++run; setStep(0); w.hideCharacter({duration:0}); if(isMemo){ host.querySelectorAll(".swMask").forEach(x=>x.hidden=false); host.querySelectorAll(".swFull").forEach(x=>x.hidden=true) }   /* 커닝 막기: 기억해서 쓰기를 누르면 낱말 속 한자를 다시 ?로 가려요 */ if(isMemo){ w.hideOutline({duration:0}); stage.classList.add("memo") } else { w.showOutline({duration:0}); stage.classList.remove("memo") }
-    msg.textContent=isMemo?`'${label(c)}'을 떠올리며 빈칸에 직접 써 보세요! ⏱ ${memoSec(n)}초 안에 (3번 틀리면 힌트)`:"1획부터 순서대로 따라 써 보세요"; let miss=0;
+    msg.textContent=isMemo?`'${label(c)}'${josa(label(c),"을","를")} 떠올리며 빈칸에 직접 써 보세요! ⏱ ${memoSec(n)}초 안에 (3번 틀리면 힌트)`:"1획부터 순서대로 따라 써 보세요"; let miss=0;
     if(doTrace.stopT){ doTrace.stopT(); doTrace.stopT=null } let tmo=null; const myRun=run;
     if(isMemo) doTrace.stopT=memoTimer(stage,n,why=>{ if(myRun!==run) return; tmo=why; try{ w.cancelQuiz() }catch(e){} trackAns(c,false); saveP(); stage.classList.remove("memo"); w.showOutline({duration:0}); w.animateCharacter(); sfx("no"); host.querySelectorAll(".swMask").forEach(x=>x.hidden=true); host.querySelectorAll(".swFull").forEach(x=>x.hidden=false);
       msg.textContent=(why==="away"?"쓰는 중에 다른 화면으로 나가면 실패예요!":"⏱ 시간이 다 됐어요!")+" 모양을 잘 보고 「기억해서 쓰기」로 다시 도전해요" });
@@ -3030,4 +3034,4 @@ document.body.style.overflow="";
 picker(); moveBar();
 if(/#import=/.test(location.hash)){ try{ askImport(unpackData(location.hash)) }catch(e){ toast("기록을 읽지 못했어요. 코드로 다시 해 주세요") } }
 </script>
-<script src="game.js?v=11111057"></script>
+<script src="game.js?v=11191250"></script>

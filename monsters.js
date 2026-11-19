@@ -2368,8 +2368,7 @@ function B11Make(A){
   const FP={}; function floorPat(c,k){ if(FP[k]) return FP[k]; const im=IMG("f_"+k); if(!im) return null; try{ return FP[k]=c.createPattern(im,"repeat") }catch(e){ return null } }
   function floor(c,ox,oy,W,H){ if(S.ph!==2) return false; const k0=B11_TOD[S.tod].k, k1=B11_TOD[(S.tod+1)%4].k, p0=floorPat(c,k0); if(!p0) return false; const f=todMix(), cv=c.canvas;
     const F=typeof SKILL_ART_FILES!=="undefined"&&SKILL_ART_FILES["b11_f_"+k0], T=512*.8;
-    if(F&&cv._floor!=="b11"+k0){ cv._floor="b11"+k0; cv.style.backgroundImage=`url(${F})`; cv.style.backgroundSize=`${T}px ${T}px`; cv.style.backgroundRepeat="repeat"; cv._fpos="" }
-    const pk=Math.round(ox)+","+Math.round(oy); if(cv._fpos!==pk){ cv._fpos=pk; cv.style.backgroundPosition=`${Math.round(ox)}px ${Math.round(oy)}px` }
+    if(F&&typeof floorLayers==="function"){ const L=floorLayers(cv), cw=cv.clientWidth||W, ch=cv.clientHeight||H, k=cw/W; floorTile(L.f,F,T,k,cw,ch); floorTile(L.b,"",0,k,cw,ch); if(L.w._k!==""){ L.w._k=""; L.w.style.background="none" } floorMove(L.f,T,k,ox,oy) }   /* 2026-11-19: 바닥 판 밀기 방식 */
     const M=new DOMMatrix().translate(ox,oy).scale(.8); c.save(); c.setTransform(1,0,0,1,0,0); c.clearRect(0,0,cv.width,cv.height); c.restore();
     c.save();
     if(f>.01){ const p1=floorPat(c,k1); if(p1){ try{ p1.setTransform(M) }catch(e){} c.fillStyle=p1; c.globalAlpha=f; c.fillRect(0,0,W,H) } } c.restore(); return true }

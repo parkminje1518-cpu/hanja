@@ -326,11 +326,20 @@ function blotchURL(){ if(_BLURL) return _BLURL; const N=1024, c=document.createE
   for(let i=0;i<9;i++){ const cx=mhash(i,7,401)*N, cy=mhash(i,7,402)*N, r=150+mhash(i,7,403)*190, dark=i%3!==0;
     for(const dx of [-N,0,N]) for(const dy of [-N,0,N]){ const g=x.createRadialGradient(cx+dx,cy+dy,0,cx+dx,cy+dy,r); g.addColorStop(0,dark?"rgba(10,30,5,.24)":"rgba(255,250,200,.12)"); g.addColorStop(1,"rgba(0,0,0,0)"); x.fillStyle=g; x.fillRect(cx+dx-r,cy+dy-r,r*2,r*2) } }
   return _BLURL=c.toDataURL() }
+/* 렉 줄이기 (2026-11-19, 아이들 "모든 판에서 렉"): 바닥을 캔버스 배경(CSS)으로 두고 위치를 매 장면 바꾸면 브라우저가 화면 전체를 매번 다시 칠해요
+   → 캔버스 뒤에 바닥 판(타일 1장씩) 2~3장을 깔고 '밀기(transform)'만 해요. 밀기는 그래픽 장치가 거의 공짜로 해요 (휴대폰 확대 비율도 맞춰요) */
+function floorLayers(cv){ let L=cv._fl; if(L&&L.f.isConnected) return L; if(L) for(const k in L) try{ L[k].remove() }catch(e){}
+  const mk=z=>{ const d=document.createElement("div"); d.style.cssText=`position:absolute;left:0;top:0;z-index:${z};pointer-events:none;will-change:transform;background-repeat:repeat;transform:translate3d(0,0,0)`; cv.parentNode.insertBefore(d,cv); return d };
+  L=cv._fl={f:mk(-3),b:mk(-2),w:mk(-1)}; L.w.style.cssText="position:absolute;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none"; cv.style.backgroundImage="none"; return L }
+function floorTile(el,url,T,k,cw,ch){ const key=url+"|"+T+"|"+k+"|"+cw+"x"+ch; if(el._k===key) return; el._k=key; el._p=""; const Tc=T*k;
+  if(!url){ el.style.backgroundImage="none"; el.style.width=el.style.height="0px"; return }
+  el.style.backgroundImage=`url(${url})`; el.style.backgroundSize=`${Tc}px ${Tc}px`; el.style.width=(cw+Tc*2+4)+"px"; el.style.height=(ch+Tc*2+4)+"px" }
+function floorMove(el,T,k,ox,oy){ const Tc=T*k; if(!(Tc>0)) return; const m=v=>((v%Tc)+Tc)%Tc-Tc, px=m(ox*k), py=m(oy*k), p=px.toFixed(1)+","+py.toFixed(1); if(el._p!==p){ el._p=p; el.style.transform=`translate3d(${px}px,${py}px,0)` } }
 function drawFloorHD(ctx,map,ox,oy,W,H,t){ loadMapArt(); const A=ART_MAP[map.id], F=typeof FLOOR_FILES!=="undefined"&&FLOOR_FILES[map.id], im=FLOOR_IMG[map.id];
-  if(!F||!im) return false; const cv=ctx.canvas, T=im.width*A.floor, B=1300;
-  const WS=A.wash?`linear-gradient(${A.wash},${A.wash}),`:"";   // 무늬가 많은 바닥은 살짝 흐리게 덮어서 몬스터가 잘 보이게
-  if(cv._floor!==map.id){ cv._floor=map.id; cv.style.backgroundImage=`${WS}url(${blotchURL()}),url(${F})`; cv.style.backgroundSize=`${WS?"100% 100%,":""}${B}px ${B}px,${T}px ${T}px`; cv.style.backgroundRepeat=`${WS?"no-repeat,":""}repeat,repeat` }
-  const px=Math.round(ox*10)/10, py=Math.round(oy*10)/10, k=px+","+py; if(cv._fpos!==k){ cv._fpos=k; cv.style.backgroundPosition=`${WS?"0 0,":""}${px}px ${py}px,${px}px ${py}px` }
+  if(!F||!im) return false; const cv=ctx.canvas, T=im.width*A.floor, B=1300, L=floorLayers(cv), cw=cv.clientWidth||W, ch=cv.clientHeight||H, k=cw/W;
+  floorTile(L.f,F,T,k,cw,ch); floorTile(L.b,blotchURL(),B,k,cw,ch);
+  const wk=A.wash||""; if(L.w._k!==wk){ L.w._k=wk; L.w.style.background=wk?`linear-gradient(${wk},${wk})`:"none" }   // 무늬가 많은 바닥은 살짝 흐리게 덮어서 몬스터가 잘 보이게
+  floorMove(L.f,T,k,ox,oy); floorMove(L.b,B,k,ox,oy);
   ctx.save(); ctx.setTransform(1,0,0,1,0,0); ctx.clearRect(0,0,cv.width,cv.height); ctx.restore(); return true }
 /* 한 칸(300×300)에 무리 하나: 숲(나무+덤불) · 바위 무더기 · 덤불 무리 · 외로운 나무 · 빈 칸 */
 function artCell(map,cx,cy){ const out=[], A=ART_MAP[map.id].props, cxw=cx*OC+OC/2, cyw=cy*OC+OC/2;

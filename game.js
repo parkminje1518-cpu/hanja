@@ -664,7 +664,8 @@ function startGame(opts){ opts=opts||{};
   const PERF={acc:0,n:0,slow:0};
   /* 렉 원인 (2026-10-26 선생님 컴퓨터 실측): 그림을 "가장 고운 품질"로 줄여 그리면 내장 그래픽에서 아주 느려요 (초당 27장 → low로 바꾸니 40~48장).
      그래서 보통은 "중간" 품질, 느려지면 가장 먼저 "가벼운" 품질로 바꿔요 (눈으로는 거의 차이 없어요) */
-  let SMQ=/[?&]smq=(low|medium|high)/.test(location.search)?RegExp.$1:"medium";
+  const LITE=(()=>{ try{ return !!LS.get("lite",0) }catch(e){ return false } })();
+  let SMQ=/[?&]smq=(low|medium|high)/.test(location.search)?RegExp.$1:(LITE?"low":"medium");
   function perfTick(dt){ if(window.__noAdapt) return; PERF.acc+=dt; PERF.n++; if(PERF.acc<1) return; const fps=PERF.n/PERF.acc; PERF.acc=0; PERF.n=0;
     PERF.slow = fps<(BX?50:45) ? PERF.slow+1 : 0; if(PERF.slow<2) return; PERF.slow=0;
     /* 렉 줄이기 (도트 화면으로는 바꾸지 않아요): 1) 해상도 1배 → 2) 가벼운 효과 → 3) 해상도 0.85배 → 4) 0.72배 (살짝 흐려질 뿐 깨지지 않아요) */
@@ -675,18 +676,21 @@ function startGame(opts){ opts=opts||{};
     if(DPRCAP>.72){ DPRCAP=.72; resize(); return }
     if(BX&&window.__fxLow<2){ window.__fxLow=2; return }   /* 2026-10-27: 군단장 맵은 한 단계 더 — 하늘·안개 배경과 보스 그림자 테두리를 끄고 */
     if(BX&&DPRCAP>.62){ DPRCAP=.62; resize(); return }
-    if(BX&&DPRCAP>.5){ DPRCAP=.5; resize(); return } }   /* 2026-10-30: 선생님 컴퓨터 실험에서 해상도를 낮추는 것만 확실히 빨라졌어요 → 보스맵에서 계속 느리면 한 단계 더 */
+    if(BX&&DPRCAP>.5){ DPRCAP=.5; resize(); return }
+    if(!window.__fps30&&fps<42){ window.__fps30=1; return } }   /* 다 줄여도 느리면 초당 30장 고정 */   /* 2026-10-30: 선생님 컴퓨터 실험에서 해상도를 낮추는 것만 확실히 빨라졌어요 → 보스맵에서 계속 느리면 한 단계 더 */
   const $ = s=>root.querySelector(s);
   const modal = $(".gmodal"), mcard = $(".gcard"), banner = $(".gbanner");
   let W=0,H=0,dpr=1,GZ=1;   /* GZ: 휴대폰에서 게임 화면 확대 (2026-10-28) */
-  let DPRCAP=2; function resize(){ dpr=Math.min(DPRCAP,window.__mapId>=11?(root.clientWidth*root.clientHeight>1.2e6?1:1.15):(root.clientWidth*root.clientHeight>1.2e6?1.25:1.6),window.devicePixelRatio||1);   /* 큰 화면·보스맵은 처음부터 해상도를 낮춰 렉 줄이기 */   /* 보스맵은 선명도를 조금 낮춰 렉을 줄여요 */ const CW=root.clientWidth, CH=root.clientHeight; GZ=(CW<520&&CH>CW)?1.25:(CH<500&&CW>CH)?1.12:1; if(GZ>1) dpr=Math.min(dpr*GZ,Math.max(dpr,window.devicePixelRatio||1)); W=Math.round(CW/GZ); H=Math.round(CH/GZ); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=CW+"px"; cv.style.height=CH+"px";   /* 휴대폰은 화면이 작아 캐릭터가 너무 작게 보였어요 → 세로 1.25배 · 가로 1.12배 확대 (그리는 점 수는 그대로라 렉은 같아요) */ low.width=Math.ceil(W/PX); low.height=Math.ceil(H/PX); }
+  /* 🐢 가벼운 화면 (2026-11-19, 아이들 "모든 판·보스전 렉"): 이 기기에 저장 · 켜면 처음부터 해상도 낮게 + 가벼운 효과 + 초당 30장으로 고르게 */
+  let DPRCAP=LITE?(BX?.5:.62):2; window.__fps30=LITE?1:0;
+  function resize(){ dpr=Math.min(DPRCAP,window.__mapId>=11?(root.clientWidth*root.clientHeight>1.2e6?.9:1):(root.clientWidth*root.clientHeight>1.2e6?1.1:1.3),window.devicePixelRatio||1);   /* 2026-11-19: 처음 해상도를 조금 더 낮춤 (일반 1.6→1.3 · 보스맵 1.15→1) — 태블릿에서 칠할 점이 약 35% 줄어요 */   /* 큰 화면·보스맵은 처음부터 해상도를 낮춰 렉 줄이기 */   /* 보스맵은 선명도를 조금 낮춰 렉을 줄여요 */ const CW=root.clientWidth, CH=root.clientHeight; GZ=(CW<520&&CH>CW)?1.25:(CH<500&&CW>CH)?1.12:1; if(GZ>1) dpr=Math.min(dpr*GZ,Math.max(dpr,window.devicePixelRatio||1)); W=Math.round(CW/GZ); H=Math.round(CH/GZ); cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); cv.style.width=CW+"px"; cv.style.height=CH+"px";   /* 휴대폰은 화면이 작아 캐릭터가 너무 작게 보였어요 → 세로 1.25배 · 가로 1.12배 확대 (그리는 점 수는 그대로라 렉은 같아요) */ low.width=Math.ceil(W/PX); low.height=Math.ceil(H/PX); }
   resize(); window.addEventListener("resize", resize);
 
   const HERO = heroById(P.hero); setMainSkill(); window.__heroId=HERO.id; try{ document.fonts.load('40px "HF-'+HERO.id+'"') }catch(e){}
   const DIF = opts.mp?(opts.dif||0):mapDif(opts.map||P.set.map||1);
   const MAP = difMap(mapById(opts.map||P.set.map||1),DIF,HS().lv); window.__mapId=MAP.id; window.__dcOv=null; resize(); window.__fxPush=f=>{ if(g&&g.fx&&g.fx.length<240) Array.prototype.push.call(g.fx,f) };
   const GLOW = MAP.dark ? "lighter" : "source-over";
-  let HDFX=!window.__lowfx; window.__fxLow=window.__lowfx?1:0; let HERO_HD=null; const REMOTE_HD=[]; const HSZ=96;   // 그림 용사 크기
+  let HDFX=!window.__lowfx; window.__fxLow=window.__lowfx?1:0; if(LITE) window.__fxLow=BX?2:1; let HERO_HD=null; const REMOTE_HD=[]; const HSZ=96;   // 그림 용사 크기
   try{ pfxInit(); pfxInit2(); pfxInit3(); pfxInitTheme(); pfxInitWind(); pfxInitIce() }catch(e){}
   const heroImg = new Image(); heroImg.src = SPRITE_URLS[HERO.id] || "";
   /* 레벨이 오를수록 필요한 경험치가 크게 늘어요 (Lv5≈55 · Lv10≈150 · Lv16≈320 · Lv25≈700) */
@@ -2029,7 +2033,7 @@ function startGame(opts){ opts=opts||{};
     const show=()=>{ const {c,q}=qs[i];
       mcard.className="gcard origin"; mcard.innerHTML=`<div class="oriHead">✦ ORIGIN ✦</div><h3 style="font-family:'HF-${HERO.id}',var(--f-hz)">위기! ${esc(oName())}</h3>
         <p>${NM?"<b>모두가</b> 문제 2개를 다 맞히면":"문제 2개를 다 맞히면"} 맵 전체에 강력한 공격이 터져요! (${i+1} / 2)</p>
-        ${q.big?`<div class="gq">${esc(q.big)}</div>`:""}<p style="font-family:var(--f-ui);font-size:${q.long?17:21}px;line-height:1.45;margin:0">${esc(q.q)}</p>
+        ${q.desc?`<p style="font-family:var(--f-ui);font-size:17px;line-height:1.5;background:rgba(127,127,127,.12);border-radius:10px;padding:8px 10px;margin:4px 0;text-align:left;word-break:keep-all">${esc(q.desc)}</p>`:""}${q.big?`<div class="gq">${esc(q.big)}</div>`:""}<p style="font-family:var(--f-ui);font-size:${q.long?17:21}px;line-height:1.45;margin:0">${esc(q.q)}</p>
         <div class="gopts two">${q.opts.map((o,j)=>`<button class="gans ${o.hz?"hz":""}" data-j="${j}">${esc(o.text)}</button>`).join("")}</div><p class="gdh">${"✦".repeat(ok)}${"·".repeat(2-ok)}</p>`;
       modal.hidden=false;
       mcard.querySelectorAll(".gans").forEach(b=>b.onclick=()=>{ const r=q.opts[+b.dataset.j].ok; mcard.querySelectorAll(".gans").forEach(x=>{ x.disabled=true; if(q.opts[+x.dataset.j].ok) x.classList.add("ok") });
@@ -2070,7 +2074,7 @@ function startGame(opts){ opts=opts||{};
     g.paused=true; let i=0, hits=0; const qs=pickMixed(3).map(c=>({c,q:makeQ(c,{short:true})}));
     const show=()=>{ const {c,q}=qs[i], e=find();
       mcard.className="gcard"; mcard.innerHTML=`<h3>⚡ 보스 ${c.cat?"지혜":"한자"} 결투! ⚡</h3><p>${esc(e?e.name:"보스")}에게 ${c.cat?"지혜":"한자"}의 힘을 보여 줘요! 맞힐 때마다 <b>한자 번개</b>가 떨어져요. (${i+1} / 3)</p>
-        ${q.big?`<div class="gq">${esc(q.big)}</div>`:""}<p style="font-family:var(--f-ui);font-size:${q.long?17:21}px;line-height:1.45;margin:0">${esc(q.q)}</p>
+        ${q.desc?`<p style="font-family:var(--f-ui);font-size:17px;line-height:1.5;background:rgba(127,127,127,.12);border-radius:10px;padding:8px 10px;margin:4px 0;text-align:left;word-break:keep-all">${esc(q.desc)}</p>`:""}${q.big?`<div class="gq">${esc(q.big)}</div>`:""}<p style="font-family:var(--f-ui);font-size:${q.long?17:21}px;line-height:1.45;margin:0">${esc(q.q)}</p>
         <div class="gopts two">${q.opts.map((o,j)=>`<button class="gans ${o.hz?"hz":""}" data-j="${j}">${esc(o.text)}</button>`).join("")}</div><p class="gdh">번개 ${"⚡".repeat(hits)}${"·".repeat(i-hits)}</p>`;
       modal.hidden=false;
       mcard.querySelectorAll(".gans").forEach(b=>b.onclick=()=>{ const ok=q.opts[+b.dataset.j].ok; mcard.querySelectorAll(".gans").forEach(x=>{ x.disabled=true; if(q.opts[+x.dataset.j].ok) x.classList.add("ok") });
@@ -2156,7 +2160,7 @@ function startGame(opts){ opts=opts||{};
     modal.hidden=false; bindCheer();
     let bn=0; const bonus=()=>{ const box=document.getElementById("lvbonus"); if(!box||g.lvGoing) return; if(bn>=5){ box.innerHTML=`<p class="lvbt">보너스 문제를 다 풀었어요! 🎉</p>`; return } bn++;
       const c=pickMixed(1)[0]||QPOOL[Math.random()*QPOOL.length|0], Q=makeQ(c,{short:true});
-      box.innerHTML=`<p class="lvbt">🪙 보너스 문제 ${bn}/5 · 맞히면 코인 +2</p>${Q.big?`<b class="lvhz">${esc(Q.big)}</b>`:""}<p class="lvqq">${esc(Q.q)}</p><div class="lvopts">${Q.opts.map((o,j)=>`<button class="lvo ${o.hz?"hz":""}" data-j="${j}">${esc(o.text)}</button>`).join("")}</div>`;
+      box.innerHTML=`<p class="lvbt">🪙 보너스 문제 ${bn}/5 · 맞히면 코인 +2</p>${Q.desc?`<p style="font-family:var(--f-ui);font-size:17px;line-height:1.5;background:rgba(127,127,127,.12);border-radius:10px;padding:8px 10px;margin:4px 0;text-align:left;word-break:keep-all">${esc(Q.desc)}</p>`:""}${Q.big?`<b class="lvhz">${esc(Q.big)}</b>`:""}<p class="lvqq">${esc(Q.q)}</p><div class="lvopts">${Q.opts.map((o,j)=>`<button class="lvo ${o.hz?"hz":""}" data-j="${j}">${esc(o.text)}</button>`).join("")}</div>`;
       box.querySelectorAll(".lvo").forEach(b=>b.onclick=()=>{ const ok=Q.opts[+b.dataset.j].ok; box.querySelectorAll(".lvo").forEach(x=>{ x.disabled=true; if(Q.opts[+x.dataset.j].ok) x.classList.add("ok") });
         g.qN++; trackAns(c,!!ok); if(ok){ g.qOk++; g.bqC=(g.bqC||0)+2; sfx("ok"); P.mastery[c.h]=(P.mastery[c.h]||0)+1; saveP() } else { b.classList.add("no"); sfx("no"); addWrong(c.h) }
         setTimeout(bonus,ok?700:1400) }) };
@@ -2197,7 +2201,7 @@ function startGame(opts){ opts=opts||{};
           <span class="lvd">${s.d(l)}</span>
           <span class="lvnum">${skNum(k,l)}</span>${cv?`<span class="lvpow">⚔ 전투력 <b>+${fmtPow(Math.max(0,cv.dp))}</b>${cv.dmg>1.001?` · 보스 피해 <b>+${((cv.dmg-1)*100).toFixed(1)}%</b>`:cv.hp>1.001?` · 버티기 <b>+${((cv.hp-1)*100).toFixed(1)}%</b>`:""}</span>`:""}
           <div class="lvq ${(Q.long||qs[i].c.cat)?"long":""}"><span class="lvqt">📜 ${qs[i].c.cat&&typeof SAY_NAME!=="undefined"?SAY_NAME[qs[i].c.cat]:"한자"} 문제 · ${esc(Q.tag)}</span>
-            ${Q.big?`<b class="lvhz">${esc(Q.big)}</b>`:""}<span class="lvqq">${esc(Q.q)}</span>
+            ${Q.big?`<b class="lvhz">${esc(Q.big)}</b>`:""}${Q.desc?`<span class="lvdesc">${esc(Q.desc)}</span>`:""}<span class="lvqq">${esc(Q.q)}</span>
             <div class="lvopts">${Q.opts.map((o,j)=>`<button class="lvo ${o.hz?"hz":""}" data-j="${j}">${esc(o.text)}</button>`).join("")}</div></div>
           <button class="lvpick" disabled>문제를 먼저 풀어요</button>
         </div>` }).join("")}</div>
@@ -2266,9 +2270,10 @@ function startGame(opts){ opts=opts||{};
     g.paused=true;
     mcard.innerHTML = `<h3>${NM?"친구와 같이 하는 중":"잠깐 멈춤"}</h3><p>${NM?"같이 할 때는 게임이 멈추지 않아요! 빨리 돌아가요.":`${fmtT(g.t)} 버티는 중 · 몬스터 ${g.kills}마리`}</p>
       <div class="gskills">${Object.keys(g.sk).map(k=>{ const b0=g.b11Base&&g.b11Base[k]||0, pk=g.sk[k]-b0; return `<span>${skImg(k,22)}${skName(k)} · Lv ${g.sk[k]}${g.b11Base?(pk>0?` <b style="color:#e0567a">(+${pk} 내가 고름)</b>`:` <small style="opacity:.6">(기본)</small>`):""}</span>` }).join("")}</div>${g.b11Base?`<p style="font-size:13px;opacity:.7;margin:4px 0 0">군단장 맵은 기본 장비 4개를 들고 시작해요 · 시작 카드 3장은 그 위에 더해져요</p>`:""}
-      <div class="gbtns"><button class="big green" id="gc">계속하기</button>${canRefund()?`<button class="big gold" id="gr">↩ 용사·맵 다시 고르기<small style="display:block;font-size:12px">${window.__pend?"아직 1분이 안 돼서 판 수·코인이 그대로예요":`시작 30초 안이라 판 수·코인을 돌려받아요 (하루 ${5-(day().refund||0)}번 남음)`}</small></button>`:""}<button class="big alt" id="gq">그만하기</button></div>${PF?`<button class="btn ghost" id="gpf" style="width:100%;margin-top:8px">📊 렉 기록 보기 (선생님)</button><button class="btn ghost" id="gpx" style="width:100%;margin-top:6px">${PF.xon?"🔬 자동 렉 실험 끄기":"🔬 자동 렉 실험 켜기 <small>(2페이지에서 6초씩 하나씩 꺼 보며 재요 · 실험 중엔 안 다쳐요)</small>"}</button>`:""}<button class="helpQ" data-help="게임 중" style="position:absolute;top:10px;right:10px" aria-label="게임 화면 도움말">?</button>`;
+      <div class="gbtns"><button class="big green" id="gc">계속하기</button><button class="big" id="glite" style="background:#3b4a6b">${LITE?"🐢 가벼운 화면 켜짐 · 끄기":"🐢 렉이 심하면: 가벼운 화면 켜기"}<small style="display:block;font-size:12px">${LITE?"다음 판부터 원래 화면으로 돌아가요":"화면이 조금 흐려지는 대신 덜 끊겨요 (이 기기에 저장)"}</small></button>${canRefund()?`<button class="big gold" id="gr">↩ 용사·맵 다시 고르기<small style="display:block;font-size:12px">${window.__pend?"아직 1분이 안 돼서 판 수·코인이 그대로예요":`시작 30초 안이라 판 수·코인을 돌려받아요 (하루 ${5-(day().refund||0)}번 남음)`}</small></button>`:""}<button class="big alt" id="gq">그만하기</button></div>${PF?`<button class="btn ghost" id="gpf" style="width:100%;margin-top:8px">📊 렉 기록 보기 (선생님)</button><button class="btn ghost" id="gpx" style="width:100%;margin-top:6px">${PF.xon?"🔬 자동 렉 실험 끄기":"🔬 자동 렉 실험 켜기 <small>(2페이지에서 6초씩 하나씩 꺼 보며 재요 · 실험 중엔 안 다쳐요)</small>"}</button>`:""}<button class="helpQ" data-help="게임 중" style="position:absolute;top:10px;right:10px" aria-label="게임 화면 도움말">?</button>`;
     modal.hidden=false;
     $("#gc").onclick=()=>{modal.hidden=true;g.paused=false;last=performance.now()};
+    { const b=$("#glite"); if(b) b.onclick=()=>{ const on=!LITE; try{ LS.set("lite",on?1:0) }catch(e){} if(on){ DPRCAP=BX?.5:.62; resize(); SMQ="low"; window.__fxLow=Math.max(window.__fxLow||0,BX?2:1); window.__fps30=1; showBanner("🐢 가벼운 화면을 켰어요! (이 기기에 저장)"); b.innerHTML="🐢 가벼운 화면 켜짐" } else { showBanner("다음 판부터 원래 화면이에요"); b.innerHTML="🐢 가벼운 화면 꺼짐 (다음 판부터)" } } }
     { const b=document.getElementById("gpf"); if(b) b.onclick=()=>pfShow(); const x=document.getElementById("gpx"); if(x) x.onclick=()=>{ if(PF.xon){ pfExpStop(); x.innerHTML="🔬 자동 렉 실험 켜기" } else { pfExpStart(); x.innerHTML="🔬 자동 렉 실험 끄기" } } }
     if($("#gr")) $("#gr").onclick=()=>{ if(!canRefund()) return; if(window.__pend){ window.__pend=0; cleanup(); gameLobby(); return } const d=day(); d.plays=Math.max(0,d.plays-1); d.refund=(d.refund||0)+1; P.coins+=GAME_COST; P.stats.games=Math.max(0,(P.stats.games||1)-1); window.__paid=0; saveP(); cleanup(); gameLobby() };
     $("#gq").onclick=()=>{ if(NM==="client"){ try{ NET.hostConn.send({t:"quit"}) }catch(e){} } if(NM==="host"){ endAll(false); return } finish(false) };
@@ -3027,7 +3032,7 @@ function startGame(opts){ opts=opts||{};
   function pfShow(){ const t=pfReport()||"아직 기록이 없어요 (조금 더 플레이해 주세요)"; const box=document.createElement("div"); box.className="pfBox"; box.innerHTML=`<b>📊 렉 기록 · 이 글을 그대로 복사해서 Claude에게 보내 주세요</b><textarea readonly>${esc(t)}</textarea><div class="btns"><button class="btn gold" id="pfCp">복사하기</button><button class="btn ghost" id="pfX">닫기</button></div>`; document.body.appendChild(box);
     const ta=box.querySelector("textarea"); box.querySelector("#pfCp").onclick=()=>{ ta.select(); try{ navigator.clipboard.writeText(t).then(()=>toast("복사했어요!"),()=>{ document.execCommand("copy"); toast("복사했어요!") }) }catch(e){ try{ document.execCommand("copy"); toast("복사했어요!") }catch(e2){} } }; box.querySelector("#pfX").onclick=()=>box.remove() }
   function loop(now){
-    if(now-last<14.5&&!window.__ts){ raf=requestAnimationFrame(loop); return }   /* 120Hz 화면도 초당 60번만 그려요 (렉 줄이기) */
+    if(now-last<(window.__fps30?30.5:14.5)&&!window.__ts){ raf=requestAnimationFrame(loop); return }   /* 많이 느린 기기는 초당 30장으로 고르게 (들쭉날쭉 끊기는 것보다 덜 답답해요) */   /* 120Hz 화면도 초당 60번만 그려요 (렉 줄이기) */
     loop.raw=now-last; const dt=Math.min(.05,(now-last)/1000)*(window.__ts||1); last=now; if(!g.over&&!g.paused) perfTick((now-(loop.p||now))/1000||dt); loop.p=now;
     if(BX){ const pb=root.querySelector(".potBtn"); if(pb){ const hide=g.paused||g.over||!modal.hidden||!!document.querySelector(".weakq,.gmodal:not([hidden])"), v=hide?"none":"block"; if(pb.style.display!==v) pb.style.display=v } }   /* 카드 고르기 · 문제 창이 뜨면 물약 버튼 숨기기 */
     raf=requestAnimationFrame(loop);   // 그리다 오류가 나도 게임이 멈추지 않게 먼저 다음 프레임을 예약해요
