@@ -1190,7 +1190,10 @@ function startGame(opts){ opts=opts||{};
   function safeMul(){ return NM?1+.3*(Math.max(1,teamPlayers().length)-1):1 }
   function teamMid(L){ L=(L&&L.length)?L:[g.p]; let x=0,y=0; for(const q of L){ x+=q.x; y+=q.y } return {x:x/L.length,y:y/L.length} }
   const ZB=e=>e&&e.type==="boss"?.65:1;   // 조련사 소환수: 보스에게는 65%만 (무리 처치는 그대로)
-  function teamPlayers(){ const L=[]; if(!g.p.dead) L.push(g.p); for(const id in RP){ const r=RP[id]; if(!r.dead&&!r.gone) L.push(r) } return L }
+  function teamPlayers(){ const L=[]; if(!g.p.dead) L.push(g.p); const now=performance.now(); for(const id in RP){ const r=RP[id]; if(!r.dead&&!r.gone&&!(NM==="host"&&now-(r.seen||now)>2500)) L.push(r) } return L }
+  /* 고침 (2026-12-23, 같이하기 4명 중 1명이 튕김 → 보스가 멈춘 그 친구만 쫓아가서 쉽게 깸): 태블릿이 잠들거나 와이파이가 끊기면 '나감' 신호가 한참 안 와요
+     → 방장은 2.5초 넘게 소식이 없는 친구를 보스·몬스터가 노리지 않게 하고, 12초가 넘으면 나간 것으로 처리해요 (다시 연결되면 그대로 돌아와요) */
+  function rpStale(){ if(NM!=="host") return; const now=performance.now(); for(const id in RP){ const r=RP[id]; if(!r.gone&&r.seen&&now-r.seen>12000){ r.gone=true; try{ showBanner("친구 한 명이 연결이 끊겨서 빠졌어요") }catch(e){} } } }
   /* 같이 하기: 기술을 고르는 친구(최대 30초)에게는 몬스터가 가지 않고 다른 친구를 노려요 */
   const PZ_MAX=40000;
   function choosing(q){ const now=performance.now();
@@ -1241,7 +1244,7 @@ function startGame(opts){ opts=opts||{};
     if(m.s==="c"){ if((q.x-m.x)**2+(q.y-m.y)**2<(m.r+q.r)**2) hitPlayer(m.d) }
     else { const px=q.x-m.x, py=q.y-m.y, along=px*Math.cos(m.a)+py*Math.sin(m.a), across=Math.abs(-px*Math.sin(m.a)+py*Math.cos(m.a)); if(along>0&&along<m.len&&across<26+q.r) hitPlayer(m.d) } }
   function meState(){ const q=g.p; return {x:Math.round(q.x),y:Math.round(q.y),f:q.face||1,mv:+(q.mv||0).toFixed(2),hp:Math.max(0,Math.round(q.hp)),mx:Math.round(st().maxHp),d:q.dead?1:0,h:HERO.id,tr:HSt.tier,n:myName,l:g.lvl,pw:g.livePow||0,tt:g._tEq?(g._tEq.ic?g._tEq.ic+" ":"")+g._tEq.n:"",tc:g._tEq?g._tEq.col:"",tc2:g._tEq?(g._tEq.col2||""):"",cf:(g._cos&&g._cos.foot)||"",cp:(g._cos&&g._cos.pet)||"",cr:(g._cos&&g._cos.frame)||""} }
-  function setRP(id,s){ let r=RP[id]; if(!r){ r=RP[id]={id,x:s.x,y:s.y,r:16,img:null,rx:s.x,ry:s.y} } r.st=s; r.x=s.x; r.y=s.y; r.dead=!!s.d; r.gone=false;
+  function setRP(id,s){ let r=RP[id]; if(!r){ r=RP[id]={id,x:s.x,y:s.y,r:16,img:null,rx:s.x,ry:s.y} } r.st=s; r.x=s.x; r.y=s.y; r.dead=!!s.d; r.gone=false; r.seen=performance.now();
     if(!r.img||r.imgKey!==s.h+s.tr){ r.img=new Image(); r.img.src=(SPRITE_T[s.h]&&(SPRITE_T[s.h][s.tr]||SPRITE_T[s.h][Math.min(4,s.tr)]))||SPRITE_URLS[s.h]||""; r.imgKey=s.h+s.tr } }
   function mkEnt(id,di,fl,x,y){ let e;
     if(di<0){ const bid=BKEYS[-1-di], B=BOSSES[bid]; e={type:"boss",bid,look:B.look,c:B.c,crown:B.crown,name:B.name,r:B.b11?B.r:B.r*1.2,big:B.big,b11:B.b11} }
@@ -1257,7 +1260,7 @@ function startGame(opts){ opts=opts||{};
     cardMask()[bid]|=1<<(lvl-1); P.bcard[bid]=Math.max(had,lvl); saveP(); (g.cardsGot=g.cardsGot||[]).push(bid); const P0=g.p; g.fx.push({k:"label",x:P0.x,y:P0.y-96,text:`🃏 ${B.name} ${CARD_TIER[lvl]} 카드 획득!`,life:2.2,max:2.2}); sfx("pick") }
   function bossReward(bid,name){ giveCard(bid); const B=BOSSES[bid]; if(!B) return; g.bossKills++; g.gemPull=1.5; g.bossCoins+=B.tier!==undefined&&B.tier<3?starCoin(MAP.id,B.tier):0; g.bbuff=Object.assign({},B.buff,{t:30,max:30});
     stamp("보스<br>처치!"); sfx("win"); g.shake=.5; g.fx.push({k:"flash",col:"#f6c544",life:.5,max:.5}); showBanner(`${name} 처치! ★ 별 ${Math.min(4,g.bossKills)}개 · ${B.buff.name}: 30초 동안 공격력 ×${B.buff.dmg} · 이동 ×${B.buff.spd}`) }
-  function snap(){ const T=teamPlayers(); T.push(g.p); for(const id in RP) if(!RP[id].gone) T.push(RP[id]);
+  function snap(){ rpStale(); const T=teamPlayers(); T.push(g.p); for(const id in RP) if(!RP[id].gone) T.push(RP[id]);
     const nearAny=(o,R)=>{ for(const q of T) if(Math.abs(o.x-q.x)<R&&Math.abs(o.y-q.y)<R) return true; return false };
     const en=[]; for(const e of g.en){ if(e.hp<=0||!nearAny(e,1000)) continue; en.push([e.id,Math.round(e.x),Math.round(e.y),Math.max(1,Math.ceil(e.hp/e.max*100)),e.di,(e.elite?1:0)|(e.stun>0?2:0)|(e.slow>0?4:0)|(e.rage>0?8:0)|(e.enraged?16:0)|(e.hidden?32:0)|(e.dizzy>0?64:0)|(e.spin?128:0)|(e.air?256:0)|(e.minOf?(e.mk==="swarm"?512:1536):0),Math.round(e.dmg*(e.rage>0?1.5:1))]) }
     const gm=[]; for(const o of g.gems){ if(!o.id) o.id=nid++; if(gm.length<150&&nearAny(o,800)) gm.push([o.id,Math.round(o.x),Math.round(o.y),o.v]) }
